@@ -1,13 +1,12 @@
-import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import HomeMain from "../components/home/HomeMain";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "QuizSpace" },
+    { name: "description", content: "Nền tảng kiểm tra trực tuyến." },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  return <HomeMain />;
 }
