@@ -9,7 +9,15 @@ export default [
     route("teacher/quizzes", "routes/quizzes.tsx"),
     route("teacher/quizzes/new", "routes/new-quiz.tsx"),
     route("teacher/quizzes/:id/edit", "routes/edit-quiz.tsx"),
+    route("teacher/classes", "routes/classes.tsx"),
+    route("teacher/classes/:classId", "routes/class-students.tsx"),
+    route("teacher/quizzes/:quizId/settings", "routes/quiz-settings.tsx"),
+    route("teacher/quizzes/:quizId/assign", "routes/assign-quiz.tsx"),
   ]),
   route("admin", "routes/admin.tsx"),
   route("student", "routes/student.tsx"),
+  layout("layouts/student_layout.tsx", [
+    route("student/assignments", "routes/student-assignments.tsx"),
+    route("student/assignments/:assignmentId/attempt", "routes/student-attempt.tsx"),
+  ]),
 ] satisfies RouteConfig;
