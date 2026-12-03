@@ -23,7 +23,6 @@ export default function AdminMain() {
       username: String(values.get("username")).trim(),
       password: String(values.get("password")),
       role,
-      personCode: String(values.get("personCode")).trim(),
       fullName: String(values.get("fullName")).trim(),
       gender: String(values.get("gender")).trim(),
     };
@@ -35,10 +34,11 @@ export default function AdminMain() {
     setError("");
     setPending(true);
     try {
-      await api("/users", json("POST", payload));
+      const account = await api<{ role: "Student" | "Teacher"; personCode: string }>("/users", json("POST", payload));
       form.reset();
       setRole("Student");
-      setNotice("Đã cấp tài khoản.");
+      const codeLabel = account.role === "Teacher" ? "Mã giáo viên" : "Mã sinh viên";
+      setNotice(`Đã cấp tài khoản. ${codeLabel}: ${account.personCode}.`);
     } catch (error) {
       const details = error instanceof ApiError ? Object.values(error.fields).flat().join(" ") : "";
       setError(details || messageFor(error));
@@ -62,7 +62,6 @@ export default function AdminMain() {
           <label className="field">Vai trò<select value={role} onChange={(event) => setRole(event.target.value)}>
             <option value="Student">Học sinh</option><option value="Teacher">Giáo viên</option>
           </select></label>
-          <label className="field">{role === "Teacher" ? "Mã giáo viên" : "Mã sinh viên"}<input name="personCode" required maxLength={50} /></label>
           <label className="field">Họ và tên<input name="fullName" required maxLength={150} /></label>
           <label className="field">Giới tính<select name="gender" required defaultValue="">
             <option value="" disabled>Chọn giới tính</option>

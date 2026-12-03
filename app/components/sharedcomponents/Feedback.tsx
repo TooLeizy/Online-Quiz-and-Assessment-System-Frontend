@@ -20,7 +20,7 @@ export function Loading() {
 }
 
 export function EmptyState({ title, description, icon, children }: {
-  title: string; description: string; icon: "bank" | "folder"; children?: ReactNode;
+  title: string; description: string; icon: "bank" | "folder" | "users"; children?: ReactNode;
 }) {
   return (
     <div className="empty-state">

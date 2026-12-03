@@ -71,12 +71,14 @@ function QuizForm({ id, initial }: { id?: string; initial?: QuizDetail }) {
     setTitleError("");
     setPending(true);
     try {
+      const settings = id && (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "settings";
       await api(id ? `/quizzes/${encodeURIComponent(id)}` : "/quizzes", json(id ? "PUT" : "POST", {
         title: value,
         questionIds: questions.map((question) => question.id),
       }));
       saved.current = true;
-      navigate("/teacher/quizzes", { replace: true, state: { notice: "Đã lưu đề nháp" } });
+      const target = settings ? `/teacher/quizzes/${id}/settings` : "/teacher/quizzes";
+      navigate(target, { replace: true, state: { notice: "Đã lưu đề nháp" } });
     } catch (error) {
       const field = error instanceof ApiError
         ? Object.entries(error.fields).find(([name]) => name.toLowerCase() === "title")?.[1]
@@ -131,6 +133,9 @@ function QuizForm({ id, initial }: { id?: string; initial?: QuizDetail }) {
         {saveError && <p className="feedback error" role="alert">{saveError}</p>}
         <footer className="form-footer">
           <Link className="button secondary" to="/teacher/quizzes">Hủy</Link>
+          {id && (dirty
+            ? <button className="button secondary" type="submit" value="settings" disabled={pending}>Lưu và mở cài đặt</button>
+            : <Link className="button secondary" to={`/teacher/quizzes/${id}/settings`}>Cài đặt thời gian</Link>)}
           <button className="button primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu đề nháp"}</button>
         </footer>
       </form>

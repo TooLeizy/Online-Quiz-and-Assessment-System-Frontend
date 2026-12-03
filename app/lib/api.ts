@@ -49,7 +49,7 @@ interface Session extends Access {
 
 export const roleHome: Record<Role, string> = {
   Teacher: "/teacher/questions",
-  Student: "/student",
+  Student: "/student/assignments",
   Admin: "/admin",
 };
 
@@ -99,10 +99,14 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
       401: "Phiên đăng nhập đã hết hạn.",
       403: "Bạn không có quyền thực hiện thao tác này.",
       404: "Nội dung này không khả dụng.",
-      409: "Tên đăng nhập hoặc mã tài khoản đã tồn tại.",
+      409: path === "/users"
+        ? "Tên đăng nhập hoặc mã tài khoản đã tồn tại."
+        : "Yêu cầu xung đột với trạng thái hiện tại.",
     };
-    throw new ApiError(response.status, messages[response.status] ?? "Đã xảy ra lỗi. Vui lòng thử lại.", problem?.errors);
+    const conflict = response.status === 409 && path !== "/users" ? problem?.detail || problem?.title : undefined;
+    throw new ApiError(response.status, conflict || messages[response.status] || "Đã xảy ra lỗi. Vui lòng thử lại.", problem?.errors);
   }
+  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
