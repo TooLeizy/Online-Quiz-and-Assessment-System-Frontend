@@ -9,6 +9,7 @@ export default function Modal({ title, titleId, onClose, children }: {
     const dialog = ref.current;
     const previous = document.activeElement;
     dialog?.showModal();
+    dialog?.querySelector<HTMLElement>("[data-modal-initial-focus]")?.focus();
     return () => {
       dialog?.close();
       if (previous instanceof HTMLElement) previous.focus();

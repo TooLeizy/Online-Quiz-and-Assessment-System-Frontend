@@ -231,6 +231,18 @@ input[type="radio"], input[type="checkbox"] { flex: none; width: 18px; height: 1
 .review-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 137px), 1fr)); gap: 8px; }
 .review-card { display: grid; width: 100%; gap: 4px; }
 .review-card span, .review-card small { color: var(--muted); }
+.history-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto; }
+.result-row { grid-template-columns: minmax(0, 1fr) minmax(100px, .35fr) minmax(75px, .25fr); }
+.results-heading { flex-wrap: wrap; }
+.result-score { font-size: 32px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 767px) {
+  .history-row, .result-row { grid-template-columns: minmax(0, 1fr); }
+  .history-row .button { justify-self: start; }
+  .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .submission-footer { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); }
+  .submission-dialog-actions { display: grid; }
+}
 
 @media (max-width: 767px) {
   .auth-layout { display: block; padding: 0; }

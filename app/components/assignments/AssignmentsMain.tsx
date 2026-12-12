@@ -3,14 +3,15 @@ import { Link, useNavigate } from "react-router";
 import { ApiError, api, messageFor } from "../../lib/api";
 import { localDate, retryLoad, type Assignment, type Attempt } from "../../lib/sprint2";
 import { useApiData } from "../../lib/use-api-data";
+import { studentResultUrl } from "../../lib/sprint3";
 import { EmptyState, LoadError, Loading } from "../sharedcomponents/Feedback";
 import Modal from "../sharedcomponents/Modal";
 
-const statusLabels = { NotStarted: "Chưa bắt đầu", InProgress: "Đang làm", Expired: "Đã hết giờ" };
+const statusLabels = { NotStarted: "Chưa bắt đầu", InProgress: "Đang làm", Expired: "Đã hết giờ", Submitted: "Đã nộp" };
 const attemptUrl = (id: number) => `/student/assignments/${id}/attempt`;
 
 export default function AssignmentsMain() {
-  const { data, loading, error, retry } = useApiData<Assignment[]>("/student/assignments");
+  const { data, loading, error, retry } = useApiData<Assignment[]>("/student/assignments", true);
   const navigate = useNavigate();
   const [selected, setSelected] = useState<Assignment>();
   const [pending, setPending] = useState(false);
@@ -55,6 +56,7 @@ export default function AssignmentsMain() {
             setSelected(item);
           }}>Bắt đầu</button>}
           {item.status === "InProgress" && <Link className="button primary sprint-fit" to={attemptUrl(item.id)}>Tiếp tục</Link>}
+          {item.status === "Submitted" && <Link className="button primary sprint-fit" to={studentResultUrl(item.id)}>Xem kết quả</Link>}
         </li>
       ))}</ul>}
       {selected && <Modal title="Bắt đầu làm bài?" titleId="start-attempt" onClose={() => !pending && setSelected(undefined)}>

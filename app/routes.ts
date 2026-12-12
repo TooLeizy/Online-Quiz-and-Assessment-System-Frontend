@@ -13,11 +13,14 @@ export default [
     route("teacher/classes/:classId", "routes/class-students.tsx"),
     route("teacher/quizzes/:quizId/settings", "routes/quiz-settings.tsx"),
     route("teacher/quizzes/:quizId/assign", "routes/assign-quiz.tsx"),
+    route("teacher/assignments", "routes/assignment-history.tsx"),
+    route("teacher/assignments/:assignmentId/results", "routes/teacher-results.tsx"),
   ]),
   route("admin", "routes/admin.tsx"),
   route("student", "routes/student.tsx"),
   layout("layouts/student_layout.tsx", [
     route("student/assignments", "routes/student-assignments.tsx"),
     route("student/assignments/:assignmentId/attempt", "routes/student-attempt.tsx"),
+    route("student/assignments/:assignmentId/result", "routes/student-result.tsx"),
   ]),
 ] satisfies RouteConfig;

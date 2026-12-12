@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { ApiError, api, json, messageFor } from "../../lib/api";
 import { localDate, retryLoad, type ClassInfo, type PublishedAssignment, type QuizWithSettings } from "../../lib/sprint2";
 import { useApiData } from "../../lib/use-api-data";
+import { teacherResultsUrl } from "../../lib/sprint3";
 import { LoadError, Loading } from "../sharedcomponents/Feedback";
 import Icon from "../sharedcomponents/Icon";
 import Modal from "../sharedcomponents/Modal";
@@ -63,7 +64,9 @@ function AssignForm({ quiz, classes, path }: { quiz: QuizWithSettings; classes: 
         <p>Hạn nộp lúc {localDate(result.submissionDeadlineUtc)}.</p>
         <div className="form-footer">
           <Link className="button secondary" to="/teacher/quizzes">Về danh sách đề nháp</Link>
-          <button type="button" className="button primary" onClick={() => { setResult(undefined); setClassId(""); }}>Giao cho lớp khác</button>
+          <button type="button" className="button secondary" onClick={() => { setResult(undefined); setClassId(""); }}>Giao cho lớp khác</button>
+          <Link className="button primary" to={teacherResultsUrl(result.id)}
+            state={{ title: result.title, className: classes.find((item) => item.id === result.classId)?.name }}>Xem kết quả</Link>
         </div>
       </> : <>
         {!validSchedule && <p className="feedback error" role="alert">Lưu thời lượng và hạn nộp còn hiệu lực trước khi giao đề.</p>}

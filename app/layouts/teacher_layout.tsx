@@ -34,6 +34,9 @@ export default function TeacherLayout() {
             <NavLink to="/teacher/classes" onClick={() => setMenuOpen(false)}>
               <Icon name="users" /> Lớp học
             </NavLink>
+            <NavLink to="/teacher/assignments" onClick={() => setMenuOpen(false)}>
+              <Icon name="bank" /> Lịch sử giao đề
+            </NavLink>
           </nav>
           <button className="sign-out" type="button" onClick={() => {
             navigate("/login", { replace: true, state: { signOut: true } });

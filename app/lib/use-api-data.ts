@@ -3,9 +3,18 @@ import { api } from "./api";
 
 type LoadState<T> = { data?: T; error?: unknown };
 
-export function useApiData<T>(path: string | null) {
+export function useApiData<T>(path: string | null, refreshWhenVisible = false) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ path: string; attempt: number; state: LoadState<T> }>();
+
+  useEffect(() => {
+    if (!refreshWhenVisible || !path) return;
+    function refresh() {
+      if (document.visibilityState === "visible") setAttempt((value) => value + 1);
+    }
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [path, refreshWhenVisible]);
 
   useEffect(() => {
     if (!path) return;
