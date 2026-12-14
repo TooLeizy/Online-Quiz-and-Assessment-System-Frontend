@@ -107,6 +107,10 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
     throw new ApiError(response.status, conflict || messages[response.status] || "Đã xảy ra lỗi. Vui lòng thử lại.", problem?.errors);
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 201) {
+    const body = await response.text();
+    return body.trim() ? JSON.parse(body) as T : undefined as T;
+  }
   return response.json();
 }
 

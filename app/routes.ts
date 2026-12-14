@@ -6,6 +6,7 @@ export default [
   layout("layouts/teacher_layout.tsx", [
     route("teacher/questions", "routes/questions.tsx"),
     route("teacher/questions/new", "routes/new-question.tsx"),
+    route("teacher/questions/:id/edit", "routes/edit-question.tsx"),
     route("teacher/quizzes", "routes/quizzes.tsx"),
     route("teacher/quizzes/new", "routes/new-quiz.tsx"),
     route("teacher/quizzes/:id/edit", "routes/edit-quiz.tsx"),

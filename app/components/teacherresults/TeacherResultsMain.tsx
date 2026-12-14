@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { ApiError, api, messageFor } from "../../lib/api";
 import { localDate, retryLoad } from "../../lib/sprint2";
 import { scoreText, type ScoreRelease, type TeacherResults } from "../../lib/sprint3";
@@ -8,17 +8,35 @@ import { LoadError, Loading } from "../sharedcomponents/Feedback";
 import Icon from "../sharedcomponents/Icon";
 import Modal from "../sharedcomponents/Modal";
 import { historyScroll } from "../assignmenthistory/AssignmentHistoryMain";
+import AssignmentAnalyticsPanel from "./AssignmentAnalyticsPanel";
 
 export default function TeacherResultsMain() {
   const { assignmentId } = useParams();
   const { state } = useLocation();
-  return <ResultsPage key={assignmentId} assignmentId={assignmentId ?? ""} title={state?.title}
-    className={state?.className} historySearch={state?.historySearch} historyKey={state?.historyKey} />;
+  const [params] = useSearchParams();
+  const requestedTab = params.get("tab");
+  const tab = requestedTab === "overview" || requestedTab === "questions" ? requestedTab : "scores";
+  const id = assignmentId ?? "";
+
+  return <>
+    <Link className="back-link" to={{ pathname: "/teacher/assignments", search: state?.historySearch ?? "?page=1&pageSize=20" }}
+      state={{ scrollY: historyScroll(state?.historyKey) }}><Icon name="back" /> Lịch sử giao đề</Link>
+    <header className="page-header"><div>
+      <h1>{state?.title ? `Kết quả · ${state.title}` : `Kết quả lần giao #${id}`}</h1>
+      {state?.className && <p>{state.className} · Lần giao #{id}</p>}
+    </div></header>
+    <nav className="result-tabs" aria-label="Nội dung kết quả">
+      {([["scores", "Bảng điểm"], ["overview", "Tổng quan"], ["questions", "Theo câu hỏi"]] as const).map(([value, label]) => (
+        <Link key={value} className="button secondary" to={{ search: value === "scores" ? "" : `?tab=${value}` }}
+          state={state} aria-current={tab === value ? "page" : undefined}>{label}</Link>
+      ))}
+    </nav>
+    {tab === "scores" ? <ResultsPage key={id} assignmentId={id} title={state?.title} className={state?.className} />
+      : <AssignmentAnalyticsPanel key={id} assignmentId={id} tab={tab} />}
+  </>;
 }
 
-function ResultsPage({ assignmentId, title, className, historySearch, historyKey }: {
-  assignmentId: string; title?: string; className?: string; historySearch?: string; historyKey?: string;
-}) {
+function ResultsPage({ assignmentId, title, className }: { assignmentId: string; title?: string; className?: string }) {
   const path = `/assignments/${encodeURIComponent(assignmentId)}/results`;
   const { data, error, loading, retry } = useApiData<TeacherResults>(path, true);
   const [releasedAt, setReleasedAt] = useState<string>();
@@ -70,12 +88,6 @@ function ResultsPage({ assignmentId, title, className, historySearch, historyKey
   }
 
   return <>
-    <Link className="back-link" to={{ pathname: "/teacher/assignments", search: historySearch ?? "?page=1&pageSize=20" }}
-      state={{ scrollY: historyScroll(historyKey) }}><Icon name="back" /> Lịch sử giao đề</Link>
-    <header className="page-header"><div>
-      <h1>{title ? `Kết quả · ${title}` : `Kết quả lần giao #${assignmentId}`}</h1>
-      {className && <p>{className} · Lần giao #{assignmentId}</p>}
-    </div></header>
     {loading && <Loading />}
     {error instanceof ApiError && error.status === 404
       ? <p className="feedback error" role="alert">Không tìm thấy kết quả hoặc bạn không có quyền xem.</p>
