@@ -1,0 +1,157 @@
+@frontendUrl = http://localhost:5174
+@teacherToken = replace-with-teacher-access-token
+@topicId = 1
+@questionId = 1
+@classId = 1
+@quizId = 1
+@assignmentId = 1
+
+# Kiểm tra các API giáo viên sử dụng trên giao diện, gọi qua proxy của frontend.
+# Chạy backend (5173) và frontend (5174), sau đó thay token/ID tương ứng.
+
+### Danh sách chủ đề - QuestionsMain / QuestionPicker
+GET {{frontendUrl}}/api/question-topics
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Tạo chủ đề mới - CreateQuestionTopic
+POST {{frontendUrl}}/api/question-topics
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "name": "Chủ đề Frontend Test"
+}
+
+### Danh sách câu hỏi có phân trang - QuestionsMain
+GET {{frontendUrl}}/api/questions?page=1&pageSize=20
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Tìm kiếm và lọc câu hỏi - QuestionFilterForm
+GET {{frontendUrl}}/api/questions?keyword=ph%C3%A2n%20s%E1%BB%91&topicId={{topicId}}&page=1&pageSize=20
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Tạo câu hỏi mới - NewQuestionMain
+POST {{frontendUrl}}/api/questions
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "type": "TrueFalse",
+  "text": "1/2 là phân số.",
+  "options": [
+    { "text": "True", "isCorrect": true },
+    { "text": "False", "isCorrect": false }
+  ],
+  "topicId": {{topicId}}
+}
+
+### Xem câu hỏi để chỉnh sửa - NewQuestionMain
+GET {{frontendUrl}}/api/questions/{{questionId}}
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Cập nhật câu hỏi - NewQuestionMain
+PUT {{frontendUrl}}/api/questions/{{questionId}}
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "type": "TrueFalse",
+  "text": "1/2 và 2/4 là hai phân số bằng nhau.",
+  "options": [
+    { "text": "True", "isCorrect": true },
+    { "text": "False", "isCorrect": false }
+  ],
+  "topicId": {{topicId}}
+}
+
+### Danh sách bài kiểm tra - QuizzesMain
+GET {{frontendUrl}}/api/quizzes?page=1&pageSize=20
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Tạo bài kiểm tra nháp - QuizEditorMain
+POST {{frontendUrl}}/api/quizzes
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "title": "Bài kiểm tra Frontend Test",
+  "questionIds": [{{questionId}}]
+}
+
+### Xem chi tiết bài kiểm tra - QuizEditorMain
+GET {{frontendUrl}}/api/quizzes/{{quizId}}
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Cập nhật bài kiểm tra - QuizEditorMain
+PUT {{frontendUrl}}/api/quizzes/{{quizId}}
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "title": "Bài kiểm tra Frontend Test (đã sửa)",
+  "questionIds": [{{questionId}}]
+}
+
+### Cấu hình thời gian và hạn nộp - QuizSettingsMain
+PUT {{frontendUrl}}/api/quizzes/{{quizId}}/settings
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "timeLimitMinutes": 30,
+  "submissionDeadlineUtc": "2030-01-01T12:00:00Z"
+}
+
+### Danh sách lớp học - ClassesMain / QuizAssignMain
+GET {{frontendUrl}}/api/classes
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Tạo lớp học - ClassesMain
+POST {{frontendUrl}}/api/classes
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "name": "Lớp Frontend Test"
+}
+
+### Danh sách học sinh của lớp - ClassStudentsMain
+GET {{frontendUrl}}/api/classes/{{classId}}/students
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Giao bài kiểm tra cho lớp - QuizAssignMain
+POST {{frontendUrl}}/api/quizzes/{{quizId}}/assignments
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "classId": {{classId}}
+}
+
+### Lịch sử giao bài - AssignmentHistoryMain
+GET {{frontendUrl}}/api/assignments?page=1&pageSize=20
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Bảng điểm bài kiểm tra - TeacherResultsMain
+GET {{frontendUrl}}/api/assignments/{{assignmentId}}/results
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Công bố điểm - TeacherResultsMain
+PUT {{frontendUrl}}/api/assignments/{{assignmentId}}/results/release
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Thống kê bài kiểm tra - AssignmentAnalyticsPanel
+GET {{frontendUrl}}/api/assignments/{{assignmentId}}/analytics
+Authorization: Bearer {{teacherToken}}
+Accept: application/json

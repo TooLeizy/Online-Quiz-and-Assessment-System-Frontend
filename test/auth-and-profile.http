@@ -1,0 +1,60 @@
+@frontendUrl = http://localhost:5174
+@teacherUsername = replace-with-teacher-username
+@teacherPassword = replace-with-teacher-password
+@studentUsername = replace-with-student-username
+@studentPassword = replace-with-student-password
+@teacherToken = replace-with-teacher-access-token
+@teacherRefreshToken = replace-with-teacher-refresh-token
+@studentToken = replace-with-student-access-token
+
+# Mô phỏng các lời gọi API mà frontend thực hiện qua proxy /api (cổng 5174 -> backend 5173).
+# Yêu cầu: chạy backend ở cổng 5173 và frontend (`npm run dev`) ở cổng 5174.
+
+### Đăng nhập Teacher qua proxy - sao chép accessToken và refreshToken
+POST {{frontendUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{teacherUsername}}",
+  "password": "{{teacherPassword}}"
+}
+
+### Đăng nhập Student qua proxy - sao chép accessToken
+POST {{frontendUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{studentUsername}}",
+  "password": "{{studentPassword}}"
+}
+
+### Đăng nhập sai mật khẩu - mong đợi 401 để frontend hiển thị thông báo lỗi
+POST {{frontendUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{teacherUsername}}",
+  "password": "WrongPassword!"
+}
+
+### Làm mới access token qua proxy - mong đợi 200
+POST {{frontendUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{teacherRefreshToken}}"
+}
+
+### Hồ sơ Teacher - dùng cho trang tài khoản
+GET {{frontendUrl}}/api/users/me
+Authorization: Bearer {{teacherToken}}
+Accept: application/json
+
+### Hồ sơ Student - dùng cho trang tài khoản
+GET {{frontendUrl}}/api/users/me
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Gọi hồ sơ khi chưa đăng nhập - mong đợi 401
+GET {{frontendUrl}}/api/users/me
+Accept: application/json

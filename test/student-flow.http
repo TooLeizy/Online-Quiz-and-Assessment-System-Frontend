@@ -1,0 +1,51 @@
+@frontendUrl = http://localhost:5174
+@studentToken = replace-with-student-access-token
+@assignmentId = 1
+@questionId = 1
+@optionId = 1
+
+# Kiểm tra luồng học sinh qua proxy frontend: xem bài được giao, làm bài, lưu đáp án, nộp bài, xem kết quả.
+
+### Danh sách bài được giao - AssignmentsMain
+GET {{frontendUrl}}/api/student/assignments
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Bắt đầu làm bài - AssignmentsMain; sao chép questionId và optionId từ phản hồi
+POST {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Khôi phục bài đang làm - AttemptMain
+GET {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Lưu câu trả lời - use-answer-saves
+PUT {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt/answers/{{questionId}}
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "optionIds": [{{optionId}}]
+}
+
+### Nộp bài - AttemptMain / SubmissionConfirmation
+POST {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt/submit
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Nộp lại bài đã nộp - mong đợi 409
+POST {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt/submit
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Xem kết quả bài đã nộp - StudentResultMain
+GET {{frontendUrl}}/api/student/assignments/{{assignmentId}}/result
+Authorization: Bearer {{studentToken}}
+Accept: application/json
+
+### Học sinh gọi API giáo viên - mong đợi 403
+GET {{frontendUrl}}/api/assignments?page=1&pageSize=20
+Authorization: Bearer {{studentToken}}
+Accept: application/json
