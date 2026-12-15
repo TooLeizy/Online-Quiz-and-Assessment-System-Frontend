@@ -1,0 +1,92 @@
+@frontendUrl = http://localhost:5174
+
+# Kiểm tra nhanh các route giao diện của frontend khi chạy `npm run dev`.
+# Mở file bằng REST Client (VS Code) và gửi từng request; mong đợi mã 200 và HTML của trang.
+
+### Trang chủ
+GET {{frontendUrl}}/
+Accept: text/html
+
+### Trang đăng nhập
+GET {{frontendUrl}}/login
+Accept: text/html
+
+### Khu vực giáo viên - ngân hàng câu hỏi
+GET {{frontendUrl}}/teacher/questions
+Accept: text/html
+
+### Khu vực giáo viên - tạo câu hỏi
+GET {{frontendUrl}}/teacher/questions/new
+Accept: text/html
+
+### Khu vực giáo viên - chỉnh sửa câu hỏi
+GET {{frontendUrl}}/teacher/questions/1/edit
+Accept: text/html
+
+### Khu vực giáo viên - danh sách bài kiểm tra
+GET {{frontendUrl}}/teacher/quizzes
+Accept: text/html
+
+### Khu vực giáo viên - tạo bài kiểm tra
+GET {{frontendUrl}}/teacher/quizzes/new
+Accept: text/html
+
+### Khu vực giáo viên - chỉnh sửa bài kiểm tra
+GET {{frontendUrl}}/teacher/quizzes/1/edit
+Accept: text/html
+
+### Khu vực giáo viên - cấu hình bài kiểm tra
+GET {{frontendUrl}}/teacher/quizzes/1/settings
+Accept: text/html
+
+### Khu vực giáo viên - giao bài kiểm tra
+GET {{frontendUrl}}/teacher/quizzes/1/assign
+Accept: text/html
+
+### Khu vực giáo viên - danh sách lớp học
+GET {{frontendUrl}}/teacher/classes
+Accept: text/html
+
+### Khu vực giáo viên - học sinh trong lớp
+GET {{frontendUrl}}/teacher/classes/1
+Accept: text/html
+
+### Khu vực giáo viên - lịch sử giao bài
+GET {{frontendUrl}}/teacher/assignments
+Accept: text/html
+
+### Khu vực giáo viên - kết quả bài kiểm tra
+GET {{frontendUrl}}/teacher/assignments/1/results
+Accept: text/html
+
+### Khu vực quản trị
+GET {{frontendUrl}}/admin
+Accept: text/html
+
+### Khu vực quản trị - lớp học
+GET {{frontendUrl}}/admin/classes
+Accept: text/html
+
+### Khu vực quản trị - giáo viên
+GET {{frontendUrl}}/admin/teachers
+Accept: text/html
+
+### Khu vực quản trị - học sinh
+GET {{frontendUrl}}/admin/students
+Accept: text/html
+
+### Khu vực học sinh
+GET {{frontendUrl}}/student
+Accept: text/html
+
+### Khu vực học sinh - bài được giao
+GET {{frontendUrl}}/student/assignments
+Accept: text/html
+
+### Khu vực học sinh - đang làm bài
+GET {{frontendUrl}}/student/assignments/1/attempt
+Accept: text/html
+
+### Khu vực học sinh - xem kết quả
+GET {{frontendUrl}}/student/assignments/1/result
+Accept: text/html
