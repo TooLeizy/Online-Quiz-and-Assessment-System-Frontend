@@ -35,7 +35,7 @@ POST {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt/submit
 Authorization: Bearer {{studentToken}}
 Accept: application/json
 
-### Nộp lại bài đã nộp - mong đợi 409
+### Nộp lại bài đã nộp - mong đợi 200 và cùng submissionId (không tạo bài nộp trùng)
 POST {{frontendUrl}}/api/student/assignments/{{assignmentId}}/attempt/submit
 Authorization: Bearer {{studentToken}}
 Accept: application/json
