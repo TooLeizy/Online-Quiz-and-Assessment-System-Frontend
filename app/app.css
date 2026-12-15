@@ -98,6 +98,8 @@ button:disabled { cursor: not-allowed; opacity: .52; }
 .sidebar { display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100svh; overflow: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 24px 12px 16px; }
 .sidebar-header { padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
 .sidebar-header img, .standalone-header img { width: 156px; }
+.sidebar-header:has(.sidebar-header-actions) img { width: 132px; min-width: 0; }
+.sidebar-header-actions { flex: none; }
 .sidebar-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
 .sidebar nav { display: grid; gap: 4px; }
 .sidebar nav a, .sign-out { display: flex; align-items: center; justify-content: flex-start; gap: 9px; width: 100%; min-height: 44px; border-radius: 10px; padding: 10px; text-align: left; font-weight: 650; font-size: 14px; color: var(--muted); }

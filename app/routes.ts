@@ -17,7 +17,12 @@ export default [
     route("teacher/assignments", "routes/assignment-history.tsx"),
     route("teacher/assignments/:assignmentId/results", "routes/teacher-results.tsx"),
   ]),
-  route("admin", "routes/admin.tsx"),
+  layout("layouts/admin_layout.tsx", [
+    route("admin", "routes/admin.tsx"),
+    route("admin/classes", "routes/admin-classes.tsx"),
+    route("admin/teachers", "routes/admin-teachers.tsx"),
+    route("admin/students", "routes/admin-students.tsx"),
+  ]),
   route("student", "routes/student.tsx"),
   layout("layouts/student_layout.tsx", [
     route("student/assignments", "routes/student-assignments.tsx"),
