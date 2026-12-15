@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Navigate, Outlet, useNavigate } from "react-router";
 import logo from "../assets/QuizSpace-logo.svg";
+import AccountProfile from "../components/sharedcomponents/AccountProfile";
 import Icon from "../components/sharedcomponents/Icon";
 import { getSession, roleHome } from "../lib/api";
 
@@ -17,11 +18,14 @@ export default function TeacherLayout() {
       <aside className="sidebar">
         <div className="sidebar-header">
           <img src={logo} alt="QuizSpace" />
-          <button type="button" className="icon-button mobile-menu" aria-expanded={menuOpen}
-            aria-controls="teacher-navigation" aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
-            onClick={() => setMenuOpen(!menuOpen)}>
-            <Icon name={menuOpen ? "close" : "menu"} />
-          </button>
+          <div className="actions sidebar-header-actions">
+            <AccountProfile />
+            <button type="button" className="icon-button mobile-menu" aria-expanded={menuOpen}
+              aria-controls="teacher-navigation" aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
+              onClick={() => setMenuOpen(!menuOpen)}>
+              <Icon name={menuOpen ? "close" : "menu"} />
+            </button>
+          </div>
         </div>
         <div className={`sidebar-body ${menuOpen ? "menu-open" : ""}`} id="teacher-navigation">
           <nav aria-label="Khu vực giáo viên">
@@ -33,6 +37,9 @@ export default function TeacherLayout() {
             </NavLink>
             <NavLink to="/teacher/classes" onClick={() => setMenuOpen(false)}>
               <Icon name="users" /> Lớp học
+            </NavLink>
+            <NavLink to="/teacher/assignments" onClick={() => setMenuOpen(false)}>
+              <Icon name="clock" /> Lịch sử giao đề
             </NavLink>
           </nav>
           <button className="sign-out" type="button" onClick={() => {

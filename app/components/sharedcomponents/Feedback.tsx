@@ -6,7 +6,7 @@ export function LoadError({ error, retry }: { error: unknown; retry?: () => void
   return (
     <div className="feedback error" role="alert">
       <p>{messageFor(error)}</p>
-      {retry && <button className="button secondary" onClick={retry}>Thử lại</button>}
+      {retry && <button className="button secondary" type="button" onClick={retry}>Thử lại</button>}
     </div>
   );
 }

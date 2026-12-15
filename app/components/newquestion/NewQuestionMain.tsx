@@ -1,6 +1,11 @@
-import { useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useRef, useState, type FormEvent } from "react";
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError, api, json, messageFor, questionLabels, type QuestionType } from "../../lib/api";
+import { retryLoad } from "../../lib/sprint2";
+import type { EditableQuestion, QuestionTopic } from "../../lib/sprint4";
+import { useApiData } from "../../lib/use-api-data";
+import CreateQuestionTopic from "../sharedcomponents/CreateQuestionTopic";
+import { LoadError, Loading } from "../sharedcomponents/Feedback";
 import Icon from "../sharedcomponents/Icon";
 import Modal from "../sharedcomponents/Modal";
 
@@ -11,16 +16,50 @@ function initialOptions(type: QuestionType, create: (text?: string) => Option) {
 }
 
 export default function NewQuestionMain() {
+  const { id } = useParams();
+  const { search } = useLocation();
+  const backTo = `/teacher/questions${search}`;
+  const path = id ? `/questions/${encodeURIComponent(id)}` : "/questions";
+  const question = useApiData<EditableQuestion>(id ? path : null);
+
+  return <>
+    <Link className="back-link" to={backTo}><Icon name="back" size={18} /> Ngân hàng câu hỏi</Link>
+    <header className="page-header"><div><h1>{id ? "Sửa câu hỏi" : "Tạo câu hỏi"}</h1></div></header>
+    {question.loading && <Loading />}
+    {question.error != null && <LoadError error={question.error} retry={retryLoad(question.error, question.retry)} />}
+    {(!id || question.data) && <QuestionForm key={path} path={path} backTo={backTo} initial={question.data} />}
+  </>;
+}
+
+function QuestionForm({ path, backTo, initial }: { path: string; backTo: string; initial?: EditableQuestion }) {
   const navigate = useNavigate();
-  const nextId = useRef(4);
-  const [type, setType] = useState<QuestionType>("MultipleChoice");
-  const [text, setText] = useState("");
-  const [options, setOptions] = useState<Option[]>(() =>
-    Array.from({ length: 4 }, (_, id) => ({ id, text: "", isCorrect: false })),
-  );
+  const [initialOptionsState] = useState(() => initial?.options ??
+    Array.from({ length: 4 }, (_, id) => ({ id, text: "", isCorrect: false })));
+  const nextId = useRef(Math.max(3, ...initialOptionsState.map((option) => option.id)) + 1);
+  const [type, setType] = useState<QuestionType>(initial?.type ?? "MultipleChoice");
+  const [text, setText] = useState(initial?.text ?? "");
+  const [options, setOptions] = useState<Option[]>(initialOptionsState);
+  const initialTopicId = initial?.topicId == null ? "" : String(initial.topicId);
+  const [selectedTopicId, setTopicId] = useState(initialTopicId);
+  const [newTopicName, setNewTopicName] = useState("");
+  const [topicNotice, setTopicNotice] = useState("");
+  const [createTopic, setCreateTopic] = useState(false);
+  const topics = useApiData<QuestionTopic[]>("/question-topics");
+  const createdTopic = newTopicName ? topics.data?.find((topic) => topic.name === newTopicName) : undefined;
+  const topicId = createdTopic ? String(createdTopic.id) : selectedTopicId;
   const [nextType, setNextType] = useState<QuestionType>();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
+  const saving = useRef(false);
+  const saved = useRef(false);
+  const dirty = type !== (initial?.type ?? "MultipleChoice") || text !== (initial?.text ?? "") ||
+    topicId !== initialTopicId || Boolean(newTopicName) || JSON.stringify(options) !== JSON.stringify(initialOptionsState);
+  const blocker = useBlocker(() => !saved.current && (dirty || saving.current));
+  useBeforeUnload(useCallback((event) => {
+    if (saved.current || (!dirty && !saving.current)) return;
+    event.preventDefault();
+    event.returnValue = "";
+  }, [dirty]));
 
   function createOption(text = "") {
     return { id: nextId.current++, text, isCorrect: false };
@@ -35,7 +74,7 @@ export default function NewQuestionMain() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (saving.current || topics.loading || (newTopicName && !createdTopic)) return;
     const fields: Record<string, string> = {};
     const correctCount = options.filter((option) => option.isCorrect).length;
     if (!text.trim()) fields.text = "Nhập nội dung câu hỏi.";
@@ -47,36 +86,58 @@ export default function NewQuestionMain() {
     setErrors(fields);
     if (Object.keys(fields).length) return;
 
+    saving.current = true;
     setPending(true);
     try {
-      await api("/questions", json("POST", {
+      await api(path, json(initial ? "PUT" : "POST", {
         type,
         text: text.trim(),
         options: options.map(({ text, isCorrect }) => ({ text: text.trim(), isCorrect })),
+        topicId: topicId ? Number(topicId) : null,
       }));
-      navigate("/teacher/questions", { replace: true, state: { notice: "Đã lưu câu hỏi" } });
+      saved.current = true;
+      navigate(backTo, { replace: true, state: { notice: initial && topicId !== initialTopicId
+        ? "Đã lưu câu hỏi và cập nhật chủ đề." : "Đã lưu câu hỏi." } });
     } catch (error) {
       const mapped: Record<string, string> = {};
       if (error instanceof ApiError) {
         for (const [field, messages] of Object.entries(error.fields)) {
           const key = field.toLowerCase().replace(/^\$\./, "");
-          const known = /^(text|type|options|options\[\d+\]\.text)$/.test(key);
+          const known = /^(text|type|topicid|options|options\[\d+\]\.text)$/.test(key);
           const target = known ? key : key.startsWith("options") ? "options" : "form";
           mapped[target] = messages.join(" ");
         }
       }
+      if (mapped.topicid) topics.retry();
       if (!Object.keys(mapped).length) mapped.form = messageFor(error);
       setErrors(mapped);
     } finally {
+      saving.current = false;
       setPending(false);
     }
   }
 
   return (
     <>
-      <Link className="back-link" to="/teacher/questions"><Icon name="back" size={18} /> Ngân hàng câu hỏi</Link>
-      <header className="page-header"><div><h1>Tạo câu hỏi</h1><p>Thêm câu hỏi và xác định đáp án đúng.</p></div></header>
       <form className="panel editor-panel form-stack" onSubmit={submit} noValidate>
+        <fieldset className="form-stack question-form-fields" disabled={pending}>
+        <div className="question-topic-field">
+          <label className="field">Chủ đề
+            <select value={topicId} disabled={topics.loading || !topics.data} onChange={(event) => {
+              setTopicId(event.target.value);
+              setNewTopicName("");
+              setErrors((current) => ({ ...current, topicid: "" }));
+            }} aria-invalid={Boolean(errors.topicid)} aria-describedby={errors.topicid ? "question-topic-error" : undefined}>
+              <option value="">Chưa gán</option>
+              {topicId && !topics.data?.some((topic) => String(topic.id) === topicId) && <option value={topicId}>Chủ đề #{topicId}</option>}
+              {topics.data?.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
+            </select>
+          </label>
+          <button className="button secondary" type="button" onClick={() => setCreateTopic(true)}>Tạo chủ đề</button>
+        </div>
+        {errors.topicid && <p className="field-error" id="question-topic-error" role="alert">{errors.topicid}</p>}
+        {topicNotice && <p className="feedback success" role="status">{topicNotice}</p>}
+        {topics.error != null && <LoadError error={topics.error} retry={topics.retry} />}
         <label className="field">
           Loại câu hỏi
           <select value={nextType ?? type} aria-invalid={Boolean(errors.type)} aria-describedby={errors.type ? "type-error" : undefined}
@@ -147,9 +208,12 @@ export default function NewQuestionMain() {
           )}
         </fieldset>
         {errors.form && <p className="feedback error" role="alert">{errors.form}</p>}
+        </fieldset>
         <footer className="form-footer">
-          <Link className="button secondary" to="/teacher/questions">Hủy</Link>
-          <button className="button primary" disabled={pending}>{pending ? "Đang lưu…" : "Lưu câu hỏi"}</button>
+          <Link className="button secondary" to={backTo}>Hủy</Link>
+          <button className="button primary" disabled={pending || topics.loading || Boolean(newTopicName && !createdTopic)}>
+            {pending ? "Đang lưu…" : initial ? "Lưu thay đổi" : "Lưu câu hỏi"}
+          </button>
         </footer>
       </form>
       {nextType && (
@@ -161,6 +225,23 @@ export default function NewQuestionMain() {
           </div>
         </Modal>
       )}
+      {createTopic && <CreateQuestionTopic onClose={() => setCreateTopic(false)} onCreated={(name, topic) => {
+        if (topic?.id) {
+          setTopicId(String(topic.id));
+          setNewTopicName("");
+        } else setNewTopicName(name);
+        setTopicNotice(`Đã tạo chủ đề ${name}.`);
+        setErrors((current) => ({ ...current, topicid: "" }));
+        setCreateTopic(false);
+        topics.retry();
+      }} />}
+      {blocker.state === "blocked" && !nextType && !createTopic && <Modal title="Bỏ thay đổi?" titleId="discard-question" onClose={blocker.reset}>
+        <p>{pending ? "Câu hỏi đang được lưu." : "Các thay đổi chưa lưu sẽ bị mất."}</p>
+        <div className="form-footer">
+          <button className="button secondary" type="button" data-modal-initial-focus onClick={blocker.reset}>Ở lại</button>
+          <button className="button primary" type="button" disabled={pending} onClick={blocker.proceed}>Rời trang</button>
+        </div>
+      </Modal>}
     </>
   );
 }

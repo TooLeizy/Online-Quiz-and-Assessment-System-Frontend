@@ -5,41 +5,42 @@ import { actionMessage, retryLoad, type ClassInfo, type ClassStudent } from "../
 import { useApiData } from "../../lib/use-api-data";
 import { EmptyState, LoadError, Loading } from "../sharedcomponents/Feedback";
 import Icon from "../sharedcomponents/Icon";
+import ImportStudentsDialog from "./ImportStudentsDialog";
 
 export default function ClassStudentsMain() {
   const { classId } = useParams();
   const path = `/classes/${encodeURIComponent(classId ?? "")}/students`;
   const classes = useApiData<ClassInfo[]>("/classes");
-  const roster = useApiData<ClassStudent[]>(path);
   const classInfo = classes.data?.find((item) => String(item.id) === classId);
 
   return (
     <>
       <Link className="back-link" to="/teacher/classes"><Icon name="back" /> Lớp học</Link>
-      <header className="page-header"><div><h1>{classInfo?.name ?? "Danh sách học sinh"}</h1><p>Thêm học sinh bằng mã sinh viên được cấp.</p></div></header>
-      {(classes.loading || roster.loading) && <Loading />}
+      <header className="page-header"><h1>{classInfo?.name ?? "Danh sách học sinh"}</h1></header>
+      {classes.loading && <Loading />}
       {classes.error != null && <LoadError error={classes.error} retry={retryLoad(classes.error, classes.retry)} />}
-      {roster.error != null && <LoadError error={roster.error} retry={retryLoad(roster.error, roster.retry)} />}
-      {classInfo && roster.data && <Roster key={path} path={path} initial={roster.data} />}
+      {classes.data && !classInfo && <p className="feedback error" role="alert">Lớp học không khả dụng.</p>}
+      {classInfo && <Roster key={path} path={path} />}
     </>
   );
 }
 
-function Roster({ path, initial }: { path: string; initial: ClassStudent[] }) {
+function Roster({ path }: { path: string }) {
   const input = useRef<HTMLInputElement>(null);
-  const [added, setAdded] = useState<ClassStudent[]>([]);
+  const roster = useApiData<ClassStudent[]>(path);
   const [code, setCode] = useState("");
   const [issue, setIssue] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
-  const students = [...initial, ...added];
+  const [importOpen, setImportOpen] = useState(false);
+  const students = roster.data;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !students) return;
     setNotice("");
     if (!code.trim()) {
-      setIssue("Nhập mã sinh viên.");
+      setIssue("Nhập mã học sinh.");
       input.current?.focus();
       return;
     }
@@ -47,7 +48,7 @@ function Roster({ path, initial }: { path: string; initial: ClassStudent[] }) {
     setPending(true);
     try {
       const student = await api<ClassStudent>(path, json("POST", { studentCode: code.trim() }));
-      setAdded((current) => [...current, student]);
+      roster.retry();
       setCode("");
       setNotice(`Đã thêm ${student.fullName}.`);
     } catch (error) {
@@ -61,27 +62,38 @@ function Roster({ path, initial }: { path: string; initial: ClassStudent[] }) {
   return (
     <>
       <form className="panel editor-panel form-stack sprint-panel" onSubmit={submit} noValidate>
-        <label className="field">Mã sinh viên
+        <label className="field">Mã học sinh
           <input ref={input} value={code} onChange={(event) => setCode(event.target.value)}
-            required placeholder="Nhập mã sinh viên" readOnly={pending} aria-invalid={Boolean(issue)}
+            required placeholder="Nhập mã học sinh" readOnly={pending} aria-invalid={Boolean(issue)}
             aria-describedby={issue ? "student-code-error" : undefined} />
           {issue && <span className="field-error" id="student-code-error" role="alert">{issue}</span>}
         </label>
-        <footer className="form-footer"><button className="button primary" disabled={pending}>
-          {pending ? "Đang thêm…" : "Thêm học sinh"}
-        </button></footer>
+        <footer className="form-footer">
+          <button className="button secondary" type="button" disabled={pending}
+            onClick={() => setImportOpen(true)}>Nhập từ Excel</button>
+          <button className="button primary" disabled={pending || !students}>
+            {pending ? "Đang thêm…" : "Thêm học sinh"}
+          </button>
+        </footer>
       </form>
       {notice && <p className="feedback success" role="status">{notice}</p>}
-      <section className="panel list-panel" aria-label="Danh sách học sinh">
+      {roster.loading && <Loading />}
+      {roster.error != null && <LoadError error={roster.error} retry={retryLoad(roster.error, roster.retry)} />}
+      {students && <section className="panel list-panel" aria-label="Danh sách học sinh">
         <div className="list-heading"><h2>Danh sách học sinh</h2><span>{students.length} học sinh</span></div>
         {students.length === 0
-          ? <EmptyState icon="users" title="Lớp chưa có học sinh" description="Nhập mã sinh viên để thêm học sinh vào lớp." />
+          ? <EmptyState icon="users" title="Lớp chưa có học sinh" description="Thêm bằng mã học sinh hoặc nhập từ Excel." />
           : <ul className="item-list">{students.map((student) => (
             <li className="list-row sprint-list-row" key={student.studentCode}>
               <strong>{student.fullName}</strong><span className="badge">{student.studentCode}</span>
             </li>
           ))}</ul>}
-      </section>
+      </section>}
+      {importOpen && <ImportStudentsDialog path={`${path}/import`} onClose={() => setImportOpen(false)}
+        onImported={() => {
+          setNotice("");
+          roster.retry();
+        }} />}
     </>
   );
 }

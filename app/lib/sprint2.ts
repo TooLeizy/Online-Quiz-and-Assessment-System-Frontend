@@ -8,7 +8,7 @@ export type QuizWithSettings = QuizDetail & {
 };
 export type Assignment = {
   id: number; title: string; submissionDeadlineUtc: string;
-  status: "NotStarted" | "InProgress" | "Expired";
+  status: "NotStarted" | "InProgress" | "Expired" | "Submitted";
 };
 export type PublishedAssignment = Pick<Assignment, "id" | "title" | "submissionDeadlineUtc"> & {
   quizId: number; classId: number; recipientCount: number;

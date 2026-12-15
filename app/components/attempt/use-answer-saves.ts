@@ -4,7 +4,7 @@ import type { AttemptQuestion } from "../../lib/sprint2";
 
 type Answer = { optionIds: number[]; status: "saved" | "saving" | "error"; error?: string };
 
-export function useAnswerSaves(path: string, questions: AttemptQuestion[], expiresAt: number, onExpired: () => void) {
+export function useAnswerSaves(path: string, questions: AttemptQuestion[], expiresAt: number, onConflict: () => void) {
   const [answers, setAnswers] = useState<Record<number, Answer>>(() => Object.fromEntries(
     questions.map((question) => [question.id, { optionIds: question.optionIds, status: "saved" }]),
   ));
@@ -49,7 +49,7 @@ export function useAnswerSaves(path: string, questions: AttemptQuestion[], expir
           if (controller.signal.aborted) break;
           if (error instanceof ApiError && error.status === 409) {
             locked.current = true;
-            onExpired();
+            onConflict();
           }
           update(id, { ...current.current[id], status: "error", error: messageFor(error) });
           break;

@@ -83,7 +83,11 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body) headers.set("Content-Type", "application/json");
+  if (options.body instanceof FormData) {
+    headers.delete("Content-Type");
+  } else if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   if (token) headers.set("Authorization", `Bearer ${token}`);
   let response: Response;
   try {
@@ -107,6 +111,10 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
     throw new ApiError(response.status, conflict || messages[response.status] || "Đã xảy ra lỗi. Vui lòng thử lại.", problem?.errors);
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 201) {
+    const body = await response.text();
+    return body.trim() ? JSON.parse(body) as T : undefined as T;
+  }
   return response.json();
 }
 

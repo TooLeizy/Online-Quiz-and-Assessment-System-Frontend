@@ -1,18 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
-import logo from "../../assets/QuizSpace-logo.svg";
-import { ApiError, api, getSession, json, logout, messageFor, roleHome } from "../../lib/api";
-import Icon from "../sharedcomponents/Icon";
+import { ApiError, api, json, messageFor } from "../../lib/api";
 
 export default function AdminMain() {
-  const navigate = useNavigate();
   const [role, setRole] = useState("Student");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const session = getSession();
-  if (!session) return <Navigate to="/login" replace />;
-  if (session.role !== "Admin") return <Navigate to={roleHome[session.role]} replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +30,7 @@ export default function AdminMain() {
       const account = await api<{ role: "Student" | "Teacher"; personCode: string }>("/users", json("POST", payload));
       form.reset();
       setRole("Student");
-      const codeLabel = account.role === "Teacher" ? "Mã giáo viên" : "Mã sinh viên";
+      const codeLabel = account.role === "Teacher" ? "Mã giáo viên" : "Mã học sinh";
       setNotice(`Đã cấp tài khoản. ${codeLabel}: ${account.personCode}.`);
     } catch (error) {
       const details = error instanceof ApiError ? Object.values(error.fields).flat().join(" ") : "";
@@ -48,14 +41,7 @@ export default function AdminMain() {
   }
 
   return (
-    <main className="standalone-shell">
-      <header className="standalone-header">
-        <img src={logo} alt="QuizSpace" />
-        <button className="button secondary" onClick={() => {
-          logout();
-          navigate("/login", { replace: true });
-        }}><Icon name="logout" /> Đăng xuất</button>
-      </header>
+    <>
       <div className="page-header"><div><h1>Cấp tài khoản</h1><p>Tạo tài khoản cho học sinh và giáo viên.</p></div></div>
       <form className="panel editor-panel form-stack" onSubmit={submit}>
         <div className="field-grid">
@@ -76,6 +62,6 @@ export default function AdminMain() {
           <button className="button primary" disabled={pending}>{pending ? "Đang cấp…" : "Cấp tài khoản"}</button>
         </footer>
       </form>
-    </main>
+    </>
   );
 }

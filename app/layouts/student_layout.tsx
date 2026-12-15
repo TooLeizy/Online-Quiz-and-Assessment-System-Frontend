@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, NavLink, Outlet, useNavigate } from "react-router";
 import logo from "../assets/QuizSpace-logo.svg";
+import AccountProfile from "../components/sharedcomponents/AccountProfile";
 import Icon from "../components/sharedcomponents/Icon";
 import { getSession, roleHome } from "../lib/api";
 
@@ -17,9 +18,12 @@ export default function StudentLayout() {
       <aside className="sidebar">
         <div className="sidebar-header">
           <img src={logo} alt="QuizSpace" />
-          <button className="icon-button mobile-menu" type="button" aria-expanded={open}
-            aria-controls="student-navigation" aria-label={open ? "Đóng menu" : "Mở menu"}
-            onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} /></button>
+          <div className="actions sidebar-header-actions">
+            <AccountProfile />
+            <button className="icon-button mobile-menu" type="button" aria-expanded={open}
+              aria-controls="student-navigation" aria-label={open ? "Đóng menu" : "Mở menu"}
+              onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} /></button>
+          </div>
         </div>
         <div id="student-navigation" className={`sidebar-body ${open ? "menu-open" : ""}`}>
           <nav aria-label="Khu vực học sinh">
